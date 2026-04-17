@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú — El Cuñao</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script defer src="menu.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo-mark">C</div>
+      <div class="header-text">
+        <h1>El Cuñao</h1>
+        <p class="tagline">Siempre con tigo</p>
+      </div>
+    </div>
+  </header>
+
+  <div id="categories-wrapper">
+    <div id="categories"></div>
+  </div>
+
+  <main>
+    <div id="menu"></div>
+  </main>
+
+  <button id="cart-button">
+    <span class="cart-icon">🛒</span>
+    <span id="cart-count" class="cart-count">0</span>
+  </button>
+
+  <div id="cart-modal">
+    <div id="cart">
+      <div class="cart-header">
+        <h2>Tu pedido</h2>
+        <button id="close-cart" class="close-btn">✕</button>
+      </div>
+      <div id="cart-items"></div>
+      <div class="cart-footer">
+        <div class="total-row">
+          <span>Total</span>
+          <span id="total-display">$0</span>
+        </div>
+        <button id="checkout-button" onclick="checkout()">Pedir por WhatsApp →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pedido-modal" class="pedido-modal">
+    <div class="pedido-modal-content">
+      <div class="modal-header">
+        <h2>Completa tu pedido</h2>
+        <button class="close-modal-btn" onclick="document.getElementById('pedido-modal').style.display='none'">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="entrega">Tipo de entrega</label>
+        <select id="entrega">
+          <option value="Domicilio">🛵 Domicilio</option>
+          <option value="Recoger en el local">🏠 Recoger en el local</option>
+          <option value="Comer en el local">🍽️ Comer en el local</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="cliente-nombre">Nombre completo</label>
+        <input type="text" id="cliente-nombre" placeholder="Ej: Juan Pérez">
+      </div>
+
+      <div id="direccion-grupo" class="field-group">
+        <label for="cliente-direccion">Dirección</label>
+        <input type="text" id="cliente-direccion" placeholder="Ej: Calle 123 #45-67 Barrio Centro">
+      </div>
+
+      <div class="field-group">
+        <label for="cliente-notas">Observaciones</label>
+        <textarea id="cliente-notas" placeholder="Sin cebolla, con gaseosa..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label for="metodo-pago">Método de pago</label>
+        <select id="metodo-pago">
+          <option value="Nequi - 3204206795">Nequi · 3204206795</option>
+          <option value="Daviplata - 3204206795">Daviplata · 3204206795</option>
+          <option value="Bancolombia - 3026019939">Bancolombia · 3026019939</option>
+          <option value="Efectivo">Efectivo</option>
+        </select>
+      </div>
+
+      <div class="aviso">
+        📎 Adjunta el comprobante de pago en el chat de WhatsApp para agilizar tu pedido.
+      </div>
+
+      <div class="pedido-modal-buttons">
+        <button class="btn-enviar" onclick="enviarPedido()">Enviar pedido por WhatsApp</button>
+        <button class="btn-cancelar" onclick="document.getElementById('pedido-modal').style.display='none'">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 El Cuñao · Todos los derechos reservados</p>
+  </footer>
+
+</body>
+</html>
