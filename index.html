@@ -4,59 +4,150 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Menú — El Cuñao</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilo.css">
   <script defer src="menu.js"></script>
 </head>
 <body>
 
+  <!-- ── FRANJA MUNDIALISTA ── -->
+  <div class="mundial-stripe"></div>
+
+  <!-- ── HEADER ── -->
   <header>
     <div class="header-inner">
-      <div class="logo-mark">C</div>
+      <div class="header-logo">
+        <img src="logo.png" alt="EC" class="logo-img" onerror="this.style.display='none';document.querySelector('.logo-fallback').style.display='flex'">
+        <div class="logo-fallback">EC</div>
+      </div>
       <div class="header-text">
         <h1>El Cuñao</h1>
-        <p class="tagline">Siempre con tigo</p>
+        <p class="tagline">Siempre contigo</p>
       </div>
+      <span class="badge-open">● Abierto</span>
     </div>
   </header>
 
-  <div id="categories-wrapper">
-    <div id="categories"></div>
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <!-- reflectores de estadio -->
+    <span class="spot spot-1"></span>
+    <span class="spot spot-2"></span>
+    <span class="spot spot-3"></span>
+
+    <div class="hero-body">
+      <!-- lado izquierdo: texto -->
+      <div class="hero-left">
+        <span class="hero-edition-tag">🏆 Edición Mundial</span>
+        <h2 class="hero-title">
+          <span class="ht-line1">Sabor</span>
+          <span class="ht-line2">de campeones</span>
+        </h2>
+        <span class="hero-ball-deco">⚽</span>
+        <p class="hero-sub">Salchipapas, perros, hamburguesas,<br>pizzas y asados al estilo El Cuñao.</p>
+
+        <!-- ¡VAMOS COLOMBIA! ribbon -->
+        <div class="colombia-ribbon">
+          <span class="cr-flag">🇨🇴</span>
+          <span class="cr-text">¡Vamos Colombia!</span>
+        </div>
+      </div>
+
+      <!-- lado derecho: trofeo + stats -->
+      <div class="hero-right">
+        <div class="hero-trophy">🏆</div>
+      </div>
+    </div>
+
+    <!-- barra de stats al fondo del hero -->
+    <div class="hero-stats-bar">
+      <div class="hstat">
+        <span class="hstat-icon">⏱️</span>
+        <span class="hstat-val">30–45</span>
+        <span class="hstat-lbl">MIN ENTREGA</span>
+      </div>
+      <div class="hstat-sep"></div>
+      <div class="hstat">
+        <span class="hstat-icon">⭐</span>
+        <span class="hstat-val">4.9</span>
+        <span class="hstat-lbl">VALORACIÓN</span>
+      </div>
+      <div class="hstat-sep"></div>
+      <div class="hstat">
+        <span class="hstat-icon">🛵</span>
+        <span class="hstat-val">DOMICILIO</span>
+        <span class="hstat-lbl">EN TODA LA CIUDAD</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SEARCH + CATEGORIES ── -->
+  <div id="search-cat-wrapper">
+    <div class="search-bar-wrap">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Buscar en el menú..." autocomplete="off">
+      <button class="search-clear" id="search-clear">✕</button>
+    </div>
+    <div id="categories-wrapper">
+      <div id="categories"></div>
+    </div>
   </div>
 
+  <!-- ── MAIN MENU ── -->
   <main>
+    <div id="section-header">
+      <span class="sh-ball">⚽</span>
+      <span id="section-label">Todo el menú</span>
+      <span class="sh-sep">|</span>
+      <span id="section-count"></span>
+    </div>
     <div id="menu"></div>
   </main>
 
-  <button id="cart-button">
+  <!-- ── CART FAB ── -->
+  <button id="cart-button" class="hidden">
     <span class="cart-icon">🛒</span>
-    <span id="cart-count" class="cart-count">0</span>
+    <span id="cart-label">Ver carrito</span>
+    <span id="cart-total-fab"></span>
+    <span id="cart-count" class="cart-bubble">0</span>
   </button>
 
+  <!-- ── CART PANEL ── -->
   <div id="cart-modal">
     <div id="cart">
       <div class="cart-header">
-        <h2>Tu pedido</h2>
+        <div class="cart-header-left">
+          <div class="cart-header-icon">🛍️</div>
+          <div>
+            <h2>Tu pedido</h2>
+            <span id="cart-subtitle">0 productos</span>
+          </div>
+        </div>
         <button id="close-cart" class="close-btn">✕</button>
       </div>
       <div id="cart-items"></div>
       <div class="cart-footer">
-        <div class="total-row">
-          <span>Total</span>
-          <span id="total-display">$0</span>
+        <div class="cart-total-row">
+          <span class="cart-total-label">TOTAL</span>
+          <span id="total-display" class="cart-total-amount">$0</span>
         </div>
-        <button id="checkout-button" onclick="checkout()">Pedir por WhatsApp →</button>
+        <div class="cart-footer-actions">
+          <button class="cart-clear-btn" onclick="clearCart()">Vaciar carrito</button>
+        </div>
+        <button id="checkout-button" onclick="checkout()">💬 Pedir por WhatsApp</button>
+        <div class="cart-delivery-note">🛵 Domicilio se cobra por separado según tu ubicación.</div>
       </div>
     </div>
   </div>
 
+  <!-- ── PEDIDO MODAL ── -->
   <div id="pedido-modal" class="pedido-modal">
     <div class="pedido-modal-content">
+      <div class="pedido-modal-handle"></div>
       <div class="modal-header">
         <h2>Completa tu pedido</h2>
         <button class="close-modal-btn" onclick="document.getElementById('pedido-modal').style.display='none'">✕</button>
       </div>
-
       <div class="field-group">
         <label for="entrega">Tipo de entrega</label>
         <select id="entrega">
@@ -65,45 +156,66 @@
           <option value="Comer en el local">🍽️ Comer en el local</option>
         </select>
       </div>
-
+      <div id="aviso-domicilio" class="aviso aviso-delivery">
+        🛵 <strong>Sobre el domicilio:</strong> El costo varía según tu ubicación. El repartidor te confirmará el valor exacto.
+      </div>
       <div class="field-group">
         <label for="cliente-nombre">Nombre completo</label>
         <input type="text" id="cliente-nombre" placeholder="Ej: Juan Pérez">
       </div>
-
+      <div class="field-group">
+        <label for="cliente-celular">Celular (de quien recibe)</label>
+        <input type="tel" id="cliente-celular" placeholder="Ej: 3201234567">
+      </div>
       <div id="direccion-grupo" class="field-group">
         <label for="cliente-direccion">Dirección</label>
         <input type="text" id="cliente-direccion" placeholder="Ej: Calle 123 #45-67 Barrio Centro">
       </div>
-
       <div class="field-group">
         <label for="cliente-notas">Observaciones</label>
-        <textarea id="cliente-notas" placeholder="Sin cebolla, con gaseosa..."></textarea>
+        <textarea id="cliente-notas" placeholder="Sin cebolla, sin salsa..."></textarea>
       </div>
-
       <div class="field-group">
         <label for="metodo-pago">Método de pago</label>
         <select id="metodo-pago">
-          <option value="Nequi - 3204206795">Nequi · 3204206795</option>
-          <option value="Daviplata - 3204206795">Daviplata · 3204206795</option>
-          <option value="Bancolombia - 3026019939">Bancolombia · 3026019939</option>
-          <option value="Efectivo">Efectivo</option>
+          <option value="Transferencia">💳 Transferencia</option>
+          <option value="Efectivo">💵 Efectivo</option>
         </select>
       </div>
-
       <div class="aviso">
-        📎 Adjunta el comprobante de pago en el chat de WhatsApp para agilizar tu pedido.
+        📎 Adjunta el comprobante de pago en WhatsApp para agilizar tu pedido.
       </div>
-
       <div class="pedido-modal-buttons">
-        <button class="btn-enviar" onclick="enviarPedido()">Enviar pedido por WhatsApp</button>
+        <button class="btn-enviar" onclick="enviarPedido()">Enviar por WhatsApp 📲</button>
         <button class="btn-cancelar" onclick="document.getElementById('pedido-modal').style.display='none'">Cancelar</button>
       </div>
     </div>
   </div>
 
   <footer>
-    <p>© 2025 El Cuñao · Todos los derechos reservados</p>
+    <div class="footer-features">
+      <div class="footer-feature">
+        <span class="ff-icon">⚽</span>
+        <span class="ff-title">Ingredientes frescos</span>
+        <span class="ff-sub">La mejor calidad en cada preparación</span>
+      </div>
+      <div class="footer-feature">
+        <span class="ff-icon">🏆</span>
+        <span class="ff-title">Recetas campeonas</span>
+        <span class="ff-sub">Sabor único que nos diferencia</span>
+      </div>
+      <div class="footer-feature">
+        <span class="ff-icon">⏱️</span>
+        <span class="ff-title">Preparado al momento</span>
+        <span class="ff-sub">Todo fresco, como te gusta</span>
+      </div>
+      <div class="footer-feature">
+        <span class="ff-icon">❤️</span>
+        <span class="ff-title">Hecho con pasión</span>
+        <span class="ff-sub">Porque amamos lo que hacemos</span>
+      </div>
+    </div>
+    <p class="footer-copy">⚽ El Cuñao 2026 © &nbsp;·&nbsp; Sabor que une, pasión que gana 🇨🇴</p>
   </footer>
 
 </body>
