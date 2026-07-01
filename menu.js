@@ -100,7 +100,7 @@ function renderDemandBanner() {
   banner.innerHTML = `⏱ ${d.message || "Alta demanda ahora — pedidos en ~50 min"}`;
   document.querySelector(".hero-banner")?.after(banner);
 }
-const DEV_ALWAYS_OPEN = true; // Cambia a false para volver al horario normal.
+const DEV_ALWAYS_OPEN = false; // Cambia a false para volver al horario normal.
 // ── SCHEDULE ─────────────────────────────────────────────
 function getOpenStatus() {
 
