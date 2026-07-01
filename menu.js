@@ -1094,7 +1094,7 @@ function confirmAndSend() {
   window.currentOrderTotal = 0;
   
   setTimeout(() => {
-    window.location.href = `https://wa.me/573204206795?text=${encodeURIComponent(msg)}`;
+    window.location.href = `https://wa.me/573146573277?text=${encodeURIComponent(msg)}`;
   }, 700);
 }
 
@@ -1234,7 +1234,37 @@ function buildTutorialModal() {
     }, 120);
     [...dotsEl.children].forEach((d, i) => d.classList.toggle("active", i === step));
     prevBtn.style.visibility = step === 0 ? "hidden" : "visible";
-    nextBtn.textContent = step === TUTORIAL_STEPS.length - 1 ? "¡Listo! 🎉" : "Siguiente →";
+
+    const isLast = step === TUTORIAL_STEPS.length - 1;
+    nextBtn.textContent = isLast ? "¡Listo! 🎉" : "Siguiente →";
+
+    // En el último paso muestra los botones de preferencia
+    let endBtns = modal.querySelector(".tutorial-end-btns");
+    if (isLast && !endBtns) {
+      endBtns = document.createElement("div");
+      endBtns.className = "tutorial-end-btns";
+      endBtns.innerHTML = `
+        <button class="tutorial-end-btn tutorial-end-show" id="tutorial-show-again">
+          🔁 Mostrar la próxima vez
+        </button>
+        <button class="tutorial-end-btn tutorial-end-hide" id="tutorial-no-show">
+          ✓ No volver a mostrar
+        </button>`;
+      modal.querySelector(".tutorial-actions").insertAdjacentElement("beforebegin", endBtns);
+
+      modal.querySelector("#tutorial-show-again").addEventListener("click", () => {
+        localStorage.removeItem("ec_tutorial_seen"); // se borra → aparecerá la próxima vez
+        close();
+        showNotification("¡Listo! El tutorial aparecerá la próxima vez 🔁", "success");
+      });
+      modal.querySelector("#tutorial-no-show").addEventListener("click", () => {
+        localStorage.setItem("ec_tutorial_seen", "1"); // se guarda → no vuelve a aparecer
+        close();
+        showNotification("Tutorial desactivado. Puedes verlo desde ⚙️", "success");
+      });
+    } else if (!isLast && endBtns) {
+      endBtns.remove();
+    }
   }
 
   function close() {

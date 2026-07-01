@@ -329,6 +329,26 @@ header{
 .tutorial-btn-gold:hover{transform:translateY(-1px)}
 .tutorial-btn-gold:active{transform:translateY(0);opacity:.9}
 
+/* botones de preferencia al final del tutorial */
+.tutorial-end-btns{
+  display:flex;flex-direction:column;gap:8px;width:100%;padding:0 24px;margin-bottom:4px;
+}
+.tutorial-end-btn{
+  width:100%;padding:11px 16px;border-radius:var(--r-md);
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;
+  transition:background .18s, border-color .18s, color .18s;
+  -webkit-tap-highlight-color:transparent;border:1px solid var(--border);
+  text-align:left;
+}
+.tutorial-end-show{
+  background:rgba(212,175,55,0.07);color:var(--gold-l);border-color:var(--gold-sm);
+}
+.tutorial-end-show:hover{background:rgba(212,175,55,0.13);border-color:var(--gold-md)}
+.tutorial-end-hide{
+  background:transparent;color:var(--muted);
+}
+.tutorial-end-hide:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+
 /* ── SORTEO MUNDIAL ── */
 .sorteo-banner{
   display:flex;align-items:center;gap:10px;
@@ -553,7 +573,7 @@ main{flex:1;padding:24px 20px 130px;max-width:1200px;margin:0 auto;width:100%}
 
 .menu-item p{
   font-size:13px;color:var(--muted);line-height:1.5;font-weight:300;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
   flex:1
 }
 
@@ -1139,6 +1159,7 @@ footer::before{
 #menu.view-list .menu-item p,
 .menu-grid.view-list .menu-item p {
   -webkit-line-clamp: 1;
+  line-clamp: 1;
   font-size: 12px;
 }
 
