@@ -1094,7 +1094,7 @@ function confirmAndSend() {
   window.currentOrderTotal = 0;
   
   setTimeout(() => {
-    window.location.href = `https://wa.me/573146573277?text=${encodeURIComponent(msg)}`;
+    window.location.href = `https://wa.me/573204206795?text=${encodeURIComponent(msg)}`;
   }, 700);
 }
 
