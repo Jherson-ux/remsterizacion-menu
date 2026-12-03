@@ -1,0 +1,102 @@
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  header{padding:12px 16px}
+  .search-bar-wrap{padding:12px 16px 10px}
+  .search-icon{left:32px}
+  #categories-wrapper{padding:0 16px}
+  main{padding:18px 14px 120px}
+  #menu{grid-template-columns:1fr 1fr}
+  .menu-grid{grid-template-columns:1fr 1fr}
+  #cart{max-width:100%}
+}
+@media(max-width:400px){
+  #menu{grid-template-columns:1fr}
+  .menu-grid{grid-template-columns:1fr}
+}
+
+/* ── HERO MOBILE MEJORADO ── */
+@media(max-width:640px){
+  .hstat-val{font-size:14px}
+  .hstat-lbl{font-size:8.5px}
+}
+@media(max-width:400px){
+  .ht-line1,.ht-line2{font-size:38px}
+}
+
+/* ── RESPONSIVE AJUSTES TANDA 2 ── */
+@media (max-width: 640px) {
+  #menu, .menu-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  #menu.view-list,
+  .menu-grid.view-list {
+    grid-template-columns: 1fr;
+  }
+  
+  #upsell-modal { bottom: 90px; }
+}
+
+@media (max-width: 400px) {
+  #menu, .menu-grid { grid-template-columns: 1fr; }
+}
+
+/* ── 8. Escritorio: carrito fijo a la derecha, como en el mockup ── */
+@media (min-width: 1100px) {
+  .shop {
+    flex: 1; width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 20px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 28px; align-items: start;
+  }
+  .shop main { max-width: none; padding: 26px 0 60px; }
+
+  #cart-button, #close-cart { display: none; }
+  #cart-modal {
+    position: sticky; inset: auto; top: calc(var(--header-h) + 16px); margin-top: 26px; z-index: 5;
+    display: block; visibility: visible; opacity: 1; background: none; transition: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  #cart {
+    max-width: none; transform: none; max-height: calc(100vh - var(--header-h) - 32px);
+    background: linear-gradient(165deg, #151515, #0b0b0b);
+    border: 1px solid var(--gold-md); border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.55), 0 0 40px rgba(240,162,26,.08);
+  }
+  #cart-items { min-height: 120px; }
+}
+
+/* ── 9. Móvil ── */
+@media (max-width: 899px) {
+  #search-cat-wrapper { position: sticky; top: var(--header-h); background: var(--bar-bg); border-bottom: 1px solid var(--border); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  #categories-wrapper { padding-top: 10px; }
+  .search-bar-wrap { order: 0; padding-bottom: 2px; }
+  .category-btn { width: 84px; height: 68px; gap: 4px; }
+  .cat-ball { font-size: 24px; }
+  .cat-name { max-width: 76px; font-size: 10px; }
+}
+@media (max-width: 640px) {
+  .hero { min-height: 0; padding: 28px 18px 0; background:
+    linear-gradient(180deg, rgba(5,5,5,.55) 0%, rgba(5,5,5,.92) 70%, #050505 100%),
+
+    radial-gradient(ellipse 500px 400px at 70% 30%, rgba(255,110,20,.30) 0%, transparent 65%), #0a0a0a; }
+  .hero-body { padding-bottom: 18px; }
+  .hero-cta { padding: 13px 24px; font-size: 15px; }
+  .hstat { flex: 1 1 100%; }
+  .hero-stats-bar { padding-bottom: 20px; }
+  .menu-item h3 { padding: 12px 12px 0; font-size: 15px; }
+  .menu-item p { padding: 4px 12px 0; font-size: 12px; }
+  .menu-item-footer { padding: 10px 12px 12px; }
+  .card-top { height: 96px; }
+  .card-emoji { font-size: 48px; }
+  .price, .price .dollar { font-size: 17px; }
+}
+@media (max-width: 400px) { .ht-line1, .ht-line2 { font-size: 44px; } }
+
+@media (max-width: 640px) { .hero-stats-bar { padding: 0 0 20px; } }
+
+@media (max-width: 640px) {
+  body { background-attachment: scroll; }
+  #menu:not(.view-list) > .menu-item,
+  .menu-grid:not(.view-list) > .menu-item {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 218px;
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "temporadas": {
+    "ano-nuevo": {
+      "nombre": "Feliz Año Nuevo",
+      "inicio": "12-31",
+      "fin": "01-01",
+      "css": "css/temas/ano-nuevo.css",
+      "animacion": "js/animaciones/ano-nuevo.js"
+    },
+    "velitas": {
+      "nombre": "Día de las Velitas",
+      "inicio": "12-07",
+      "fin": "12-08",
+      "css": "css/temas/velitas.css",
+      "animacion": "js/animaciones/velitas.js"
+    },
+    "navidad": {
+      "nombre": "Feliz Navidad",
+      "inicio": "12-01",
+      "fin": "01-06",
+      "css": "css/temas/navidad.css",
+      "animacion": "js/animaciones/navidad.js"
+    },
+    "amor-amistad": {
+      "nombre": "Amor y amistad",
+      "inicio": "09-01",
+      "fin": {
+        "mes": 9,
+        "diaSemana": 6,
+        "ocurrencia": 3
+      },
+      "css": "css/temas/amor-amistad.css",
+      "animacion": "js/animaciones/amor-amistad.js"
+    },
+    "halloween": {
+      "nombre": "Halloween",
+      "inicio": "10-01",
+      "fin": "10-31",
+      "css": "css/temas/halloween.css",
+      "animacion": "js/animaciones/halloween.js"
+    },
+    "dia-madre": {
+      "nombre": "Día de la Madre",
+      "inicio": "05-01",
+      "fin": {
+        "mes": 5,
+        "diaSemana": 0,
+        "ocurrencia": 2
+      },
+      "css": "css/temas/dia-madre.css",
+      "animacion": "js/animaciones/dia-madre.js"
+    },
+    "dia-padre": {
+      "nombre": "Día del Padre",
+      "inicio": "06-01",
+      "fin": {
+        "mes": 6,
+        "diaSemana": 0,
+        "ocurrencia": 3
+      },
+      "css": "css/temas/dia-padre.css",
+      "animacion": "js/animaciones/dia-padre.js"
+    },
+    "independencia": {
+      "nombre": "Independencia de Colombia",
+      "inicio": "07-15",
+      "fin": "07-20",
+      "css": "css/temas/independencia.css",
+      "animacion": "js/animaciones/independencia.js"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[data-season="independencia"] {
+  --season-accent: #f2ca6a;
+  --hero-veil: #1b2d32;
+  --hero-ground: #1b2d32;
+  --hero-ink: #fff4d8;
+  --hero-ornament: linear-gradient(165deg, #e0b23480 0 12%, #204d8880 12% 19%, #9c303880 19% 26%, transparent 26%);
+  --font-display: Georgia, serif;
+}
+
+[data-season="independencia"] .hero-edition-tag { color: #f2ca6a; }
+
+[data-season="independencia"] .welcome-panel { border-block-start: 5px solid #f2ca6a; border-block-end: 5px solid #c76369; }

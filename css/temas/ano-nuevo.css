@@ -1,0 +1,12 @@
+[data-season="ano-nuevo"] {
+  --season-accent: #e2c889;
+  --hero-veil: #171624;
+  --hero-ground: #171624;
+  --hero-ink: #fff5e4;
+  --hero-ornament: repeating-conic-gradient(from 12deg at 80% 24%, #d5b1643d 0deg 1deg, transparent 1deg 24deg);
+  --font-display: "Times New Roman", Georgia, serif;
+}
+
+[data-season="ano-nuevo"] .hero-edition-tag { color: #e2c889; }
+
+[data-season="ano-nuevo"] .welcome-panel { border: 4px double #e2c889; outline-color: #e2c8899e; }

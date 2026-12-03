@@ -1,7 +1,7 @@
 [
   { "id": 1,  "nombre": "Sencilla",    "descripcion": "Salchicha, lechuga, personal", "precio": 12000, "categoria_id": 1 },
   { "id": 2,  "nombre": "Salchipollo", "descripcion": "Salchicha, pollo, lechuga,personal", "precio": 14000, "categoria_id": 1 },
-  { "id": 3,  "nombre": "Especial",    "descripcion": "Salchicha, chorizo, butifarra, pollo, lechuga,personal", "precio": 17000, "categoria_id": 1 },
+  { "id": 3,  "nombre": "Especial",    "descripcion": "Salchicha, chorizo, butifarra, pollo, lechuga,personal", "precio": 17000, "categoria_id": 1, "destacado": true },
   { "id": 4,  "nombre": "Butipapa",    "descripcion": "Butifarra, pollo, lechuga,personal", "precio": 16000, "categoria_id": 1 },
   { "id": 5,  "nombre": "Choripapa",   "descripcion": "Chorizo, pollo, lechuga,personal", "precio": 16000, "categoria_id": 1 },
   { "id": 6,  "nombre": "Mini Cuñao",  "descripcion": "Salchicha, chorizo, butifarra, pollo, carne, maíz, papa ripio, lechuga, personal", "precio": 20000, "categoria_id": 1 },
@@ -32,7 +32,7 @@
   { "id": 23, "nombre": "Pollo",          "descripcion": "Pechuga, queso mozzarella, jamón, cebolla, tomate (lechuga, papa a la francesa y salsa de la casa)", "precio": 15000, "categoria_id": 3 },
   { "id": 24, "nombre": "Lomo de Cerdo",  "descripcion": "Lomo de cerdo, queso mozzarella, jamón, cebolla, tomate", "precio": 15000, "categoria_id": 3 },
   { "id": 25, "nombre": "Carne",          "descripcion": "120g de carne, queso mozzarella, jamón, cebolla, tomate", "precio": 17000, "categoria_id": 3 },
-  { "id": 26, "nombre": "Doble Carne",    "descripcion": "240g de carne, queso mozzarella, jamón, cebolla, tomate", "precio": 23000, "categoria_id": 3 },
+  { "id": 26, "nombre": "Doble Carne",    "descripcion": "240g de carne, queso mozzarella, jamón, cebolla, tomate", "precio": 23000, "categoria_id": 3, "destacado": true },
   { "id": 27, "nombre": "Mixta",          "descripcion": "Pechuga, carne, queso mozzarella, jamón, cebolla, tomate", "precio": 23000, "categoria_id": 3 },
   { "id": 28, "nombre": "La Costeña",     "descripcion": "120g de carne, chicharrón, queso mozzarella, jamón, cebolla, tomate", "precio": 21000, "categoria_id": 3 },
   { "id": 29, "nombre": "Especial",       "descripcion": "Pechuga, carne, chorizo, butifarra, queso mozzarella, jamón, cebolla, tomate", "precio": 25000, "categoria_id": 3 },

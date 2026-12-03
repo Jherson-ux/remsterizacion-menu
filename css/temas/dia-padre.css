@@ -1,0 +1,12 @@
+[data-season="dia-padre"] {
+  --season-accent: #b7c9d4;
+  --hero-veil: #162833;
+  --hero-ground: #162833;
+  --hero-ink: #edf5f9;
+  --hero-ornament: repeating-linear-gradient(0deg, transparent 0 16px, #8eabb033 17px 18px);
+  --font-display: Georgia, serif;
+}
+
+[data-season="dia-padre"] .hero-edition-tag { color: #b7c9d4; }
+
+[data-season="dia-padre"] .welcome-panel { border-inline-width: 4px; outline: none; }

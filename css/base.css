@@ -1,0 +1,39 @@
+:root {
+  --bg:      #0a0a0a;
+  --bg2:     #111613;
+  --bg3:     #161d19;
+  --bg4:     #1d2521;
+  --gold:    #d4af37;
+  --gold-l:  #f0cf6a;
+  --gold-d:  #a3811f;
+  --gold-xs: rgba(212,175,55,0.08);
+  --gold-sm: rgba(212,175,55,0.18);
+  --gold-md: rgba(212,175,55,0.32);
+  --grass:   #0f4f22;
+  --grass-l: #1c7a38;
+  --cream:   #ffffff;
+  --text:    #d8ddd5;
+  --muted:   #7c8780;
+  --faint:   #232a26;
+  --green:   #0f4f22;
+  --green-l: #1c7a38;
+  --red:     #8b3232;
+  --red-l:   #b04040;
+  --border:  rgba(212,175,55,0.16);
+  --r-sm:    10px;
+  --r-md:    14px;
+  --r-lg:    20px;
+  --r-xl:    26px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;color:var(--text);min-height:100vh;
+  display:flex;flex-direction:column;background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -5%, rgba(212,175,55,0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 10%, rgba(28,122,56,0.14) 0%, transparent 55%),
+    radial-gradient(ellipse 1200px 700px at 50% 100%, rgba(15,79,34,0.16) 0%, transparent 60%);
+  background-attachment:fixed;position:relative;
+}

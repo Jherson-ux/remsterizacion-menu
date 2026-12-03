@@ -1,0 +1,66 @@
+{
+  "whatsapp": "573204206795",
+  "siempreAbierto": true,
+  "zonaHoraria": "America/Bogota",
+  "horarios": [
+    {
+      "label": "Lunes",
+      "open": "6:00 PM",
+      "close": "11:00 PM",
+      "apertura": 1080,
+      "cierre": 1380
+    },
+    {
+      "label": "Martes",
+      "open": "6:00 PM",
+      "close": "11:00 PM",
+      "apertura": 1080,
+      "cierre": 1380
+    },
+    {
+      "label": "Miércoles",
+      "open": "6:00 PM",
+      "close": "11:00 PM",
+      "apertura": 1080,
+      "cierre": 1380
+    },
+    {
+      "label": "Jueves",
+      "open": "6:00 PM",
+      "close": "11:00 PM",
+      "apertura": 1080,
+      "cierre": 1380
+    },
+    {
+      "label": "Viernes",
+      "open": "6:00 PM",
+      "close": "11:00 PM",
+      "apertura": 1080,
+      "cierre": 1380
+    },
+    {
+      "label": "Sábado",
+      "open": "5:00 PM",
+      "close": "12:00 AM",
+      "apertura": 1020,
+      "cierre": 1440
+    },
+    {
+      "label": "Domingo",
+      "open": "5:00 PM",
+      "close": "12:00 AM",
+      "apertura": 1020,
+      "cierre": 1440
+    }
+  ],
+  "pagos": [
+    {
+      "valor": "Transferencia",
+      "etiqueta": "Transferencia"
+    },
+    {
+      "valor": "Efectivo",
+      "etiqueta": "Efectivo"
+    }
+  ]
+}

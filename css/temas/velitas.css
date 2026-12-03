@@ -1,0 +1,12 @@
+[data-season="velitas"] {
+  --season-accent: #f4bd78;
+  --hero-veil: #342319;
+  --hero-ground: #342319;
+  --hero-ink: #fff3dd;
+  --hero-ornament: radial-gradient(circle at 65% 18%, #e292476e, transparent 28%), radial-gradient(circle at 92% 30%, #e2924754, transparent 22%);
+  --font-display: "Palatino Linotype", Georgia, serif;
+}
+
+[data-season="velitas"] .hero-edition-tag { color: #f4bd78; }
+
+[data-season="velitas"] .welcome-panel { box-shadow: inset 0 0 50px #ffa55129, 0 0 38px #ffa55126; }

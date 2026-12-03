@@ -4,21 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Menú — El Cuñao</title>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilo.css">
-  <script defer src="menu.js"></script>
+  <meta name="description" content="Consulta la carta de El Cuñao y prepara tu pedido para enviar por WhatsApp.">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/temas/normal.css">
+  <link rel="stylesheet" id="season-style">
+  <script defer src="js/menu.js"></script>
+  <script defer src="js/carrito.js"></script>
+  <script defer src="js/temas.js"></script>
+  <script defer src="js/main.js"></script>
 </head>
 <body>
-
-  <!-- ── FRANJA MUNDIALISTA ── -->
-  <div class="mundial-stripe"></div>
 
   <!-- ── HEADER ── -->
   <header>
     <div class="header-inner">
       <div class="header-logo">
-        <img src="logo.png" alt="EC" class="logo-img" onerror="this.style.display='none';document.querySelector('.logo-fallback').style.display='flex'">
-        <div class="logo-fallback">EC</div>
+        <div class="logo-fallback" style="display:flex">EC</div>
       </div>
       <div class="header-text">
         <h1>El Cuñao</h1>
@@ -30,7 +34,7 @@
 
   <!-- ── HERO ── -->
   <section class="hero">
-    <!-- reflectores de estadio -->
+    <!-- reflectores premium -->
     <span class="spot spot-1"></span>
     <span class="spot spot-2"></span>
     <span class="spot spot-3"></span>
@@ -38,24 +42,23 @@
     <div class="hero-body">
       <!-- lado izquierdo: texto -->
       <div class="hero-left">
-        <span class="hero-edition-tag">🏆 Edición Mundial</span>
+        <span class="hero-edition-tag">🔥 Hecho con pasión</span>
         <h2 class="hero-title">
-          <span class="ht-line1">Sabor</span>
-          <span class="ht-line2">de campeones</span>
+          <span class="ht-line1">El sabor</span>
+          <span class="ht-line2">que siempre vuelve</span>
         </h2>
-        <span class="hero-ball-deco">⚽</span>
-        <p class="hero-sub">Salchipapas, perros, hamburguesas,<br>pizzas y asados al estilo El Cuñao.</p>
+        <span class="hero-spark-deco">✦</span>
+        <p class="hero-sub">Hamburguesas, salchipapas, perros, pizzas y asados<br>preparados al momento con ingredientes frescos<br>y el toque único de El Cuñao.</p>
 
-        <!-- ¡VAMOS COLOMBIA! ribbon -->
-        <div class="colombia-ribbon">
-          <span class="cr-flag">🇨🇴</span>
-          <span class="cr-text">¡Vamos Colombia!</span>
-        </div>
+        <a class="hero-cta" href="#search-cat-wrapper">🍔 Ver menú</a>
       </div>
 
-      <!-- lado derecho: trofeo + stats -->
+      <!-- lado derecho: sello dorado -->
       <div class="hero-right">
-        <div class="hero-trophy">🏆</div>
+        <div class="hero-seal">
+          <span class="hero-seal-star">★</span>
+          <span class="hero-seal-txt">El Cuñao</span>
+        </div>
       </div>
     </div>
 
@@ -85,8 +88,8 @@
   <div id="search-cat-wrapper">
     <div class="search-bar-wrap">
       <svg class="search-icon" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <input type="text" id="search-input" placeholder="Buscar en el menú..." autocomplete="off">
-      <button class="search-clear" id="search-clear">✕</button>
+      <input type="text" id="search-input" aria-label="Buscar en el menú" placeholder="Buscar en el menú..." autocomplete="off">
+      <button class="search-clear" id="search-clear" aria-label="Limpiar búsqueda">✕</button>
     </div>
     <div id="categories-wrapper">
       <div id="categories"></div>
@@ -94,23 +97,16 @@
   </div>
 
   <!-- ── MAIN MENU ── -->
+  <div class="shop">
   <main>
     <div id="section-header">
-      <span class="sh-ball">⚽</span>
+      <span class="sh-ball">✦</span>
       <span id="section-label">Todo el menú</span>
       <span class="sh-sep">|</span>
       <span id="section-count"></span>
     </div>
     <div id="menu"></div>
   </main>
-
-  <!-- ── CART FAB ── -->
-  <button id="cart-button" class="hidden">
-    <span class="cart-icon">🛒</span>
-    <span id="cart-label">Ver carrito</span>
-    <span id="cart-total-fab"></span>
-    <span id="cart-count" class="cart-bubble">0</span>
-  </button>
 
   <!-- ── CART PANEL ── -->
   <div id="cart-modal">
@@ -123,7 +119,7 @@
             <span id="cart-subtitle">0 productos</span>
           </div>
         </div>
-        <button id="close-cart" class="close-btn">✕</button>
+        <button id="close-cart" aria-label="Cerrar carrito" class="close-btn">✕</button>
       </div>
       <div id="cart-items"></div>
       <div class="cart-footer">
@@ -139,6 +135,16 @@
       </div>
     </div>
   </div>
+  </div>
+
+
+  <!-- ── CART FAB ── -->
+  <button id="cart-button" class="hidden">
+    <span class="cart-icon">🛒</span>
+    <span id="cart-label">Ver carrito</span>
+    <span id="cart-total-fab"></span>
+    <span id="cart-count" class="cart-bubble">0</span>
+  </button>
 
   <!-- ── PEDIDO MODAL ── -->
   <div id="pedido-modal" class="pedido-modal">
@@ -146,7 +152,7 @@
       <div class="pedido-modal-handle"></div>
       <div class="modal-header">
         <h2>Completa tu pedido</h2>
-        <button class="close-modal-btn" onclick="document.getElementById('pedido-modal').style.display='none'">✕</button>
+        <button class="close-modal-btn" aria-label="Cerrar formulario" onclick="document.getElementById('pedido-modal').style.display='none'">✕</button>
       </div>
       <div class="field-group">
         <label for="entrega">Tipo de entrega</label>
@@ -177,10 +183,7 @@
       </div>
       <div class="field-group">
         <label for="metodo-pago">Método de pago</label>
-        <select id="metodo-pago">
-          <option value="Transferencia">💳 Transferencia</option>
-          <option value="Efectivo">💵 Efectivo</option>
-        </select>
+        <select id="metodo-pago" required></select>
       </div>
       <div class="aviso">
         📎 Adjunta el comprobante de pago en WhatsApp para agilizar tu pedido.
@@ -195,13 +198,13 @@
   <footer>
     <div class="footer-features">
       <div class="footer-feature">
-        <span class="ff-icon">⚽</span>
+        <span class="ff-icon">🌿</span>
         <span class="ff-title">Ingredientes frescos</span>
         <span class="ff-sub">La mejor calidad en cada preparación</span>
       </div>
       <div class="footer-feature">
-        <span class="ff-icon">🏆</span>
-        <span class="ff-title">Recetas campeonas</span>
+        <span class="ff-icon">👨‍🍳</span>
+        <span class="ff-title">Recetas de la casa</span>
         <span class="ff-sub">Sabor único que nos diferencia</span>
       </div>
       <div class="footer-feature">
@@ -215,7 +218,7 @@
         <span class="ff-sub">Porque amamos lo que hacemos</span>
       </div>
     </div>
-    <p class="footer-copy">⚽ El Cuñao 2026 © &nbsp;·&nbsp; Sabor que une, pasión que gana 🇨🇴</p>
+    <p class="footer-copy">✦ El Cuñao 2026 © &nbsp;·&nbsp; Sabor que une, pasión que se siente</p>
   </footer>
 
 </body>

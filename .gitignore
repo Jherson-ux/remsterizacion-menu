@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+*.local
+*.log
+Thumbs.db
+.DS_Store
+menu-reorganizado*.zip
+/lighthouse-report*

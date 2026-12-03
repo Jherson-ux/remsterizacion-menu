@@ -1,0 +1,12 @@
+[data-season="dia-madre"] {
+  --season-accent: #dec6a5;
+  --hero-veil: #304035;
+  --hero-ground: #304035;
+  --hero-ink: #fff5e8;
+  --hero-ornament: repeating-radial-gradient(ellipse at 85% 15%, #f1d7aa42 0 1px, transparent 2px 18px);
+  --font-display: "Palatino Linotype", Georgia, serif;
+}
+
+[data-season="dia-madre"] .hero-edition-tag { color: #dec6a5; }
+
+[data-season="dia-madre"] .welcome-panel { border-radius: 45% 45% 38% 38% / 15% 15% 10% 10%; }

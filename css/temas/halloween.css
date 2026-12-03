@@ -1,0 +1,27 @@
+[data-season="halloween"] {
+  --season-accent: #eaa164;
+  --hero-veil: #221526;
+  --hero-ground: #221526;
+  --hero-ink: #ffe5cb;
+  --hero-ornament: radial-gradient(ellipse at 80% 0%, #6b358d70, transparent 58%);
+  --font-display: Georgia, serif;
+}
+
+[data-season="halloween"] .hero-edition-tag { color: #eaa164; }
+
+[data-season="halloween"] .hero::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  height: 38%;
+  background: radial-gradient(ellipse at bottom, rgb(185 150 247 / 31%), transparent 70%);
+  pointer-events: none;
+}
+[data-season="halloween"] .season-particle { animation-name: season-flight; }
+@keyframes season-flight {
+  from { transform: translate(-25vw, 12vh) rotate(-12deg); }
+  to { transform: translate(105vw, -8vh) rotate(14deg); }
+}
+
+[data-season="halloween"] .welcome-panel { border-radius: 80px 80px 2px 2px; }

@@ -1,0 +1,12 @@
+[data-season="amor-amistad"] {
+  --season-accent: #ec9eaa;
+  --hero-veil: #40212a;
+  --hero-ground: #40212a;
+  --hero-ink: #fff0ee;
+  --hero-ornament: radial-gradient(ellipse at 76% 15%, #9b45566b, transparent 65%);
+  --font-display: "Palatino Linotype", Georgia, serif;
+}
+
+[data-season="amor-amistad"] .hero-edition-tag { color: #ec9eaa; }
+
+[data-season="amor-amistad"] .welcome-panel { border-radius: 220px 220px 10px 10px / 58px 58px 10px 10px; }
