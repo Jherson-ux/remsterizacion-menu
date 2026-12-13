@@ -154,8 +154,11 @@ function renderSeasonParticles(particles) {
 }
 
 async function initSeason() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  const style = document.getElementById("season-style");
   try {
-    const response = await fetch("config/temas.json");
+    const response = await fetch("config/temas.json", { signal: controller.signal });
     if (!response.ok) return;
     const { temporadas } = await response.json();
     const requested = new URLSearchParams(window.location.search).get("tema");
@@ -163,15 +166,29 @@ async function initSeason() {
     if (active === "normal") return;
 
     const { nombre, css, animacion } = temporadas[active];
-    document.getElementById("season-style").href = css;
+    // Preparar ambos recursos en paralelo sin aplicar un tema incompleto.
+    const ready = new Promise((resolve, reject) => {
+      style.onload = resolve;
+      style.onerror = () => reject(new Error(css));
+      style.href = css;
+    });
+    const resources = Promise.all([import(new URL(animacion, document.baseURI).href), ready]);
+    const expired = new Promise((_, reject) => {
+      if (controller.signal.aborted) reject(new Error("Tiempo de carga agotado"));
+      else controller.signal.onabort = () => reject(new Error("Tiempo de carga agotado"));
+    });
+    const [{ particles, decorate }] = await Promise.race([resources, expired]);
     document.documentElement.dataset.season = active;
     document.querySelector(".hero-edition-tag").textContent = nombre;
-
-    const { particles, decorate } = await import(new URL(animacion, document.baseURI).href);
     seasonConfetti = particles;
     if (decorate) decorate();
     else renderSeasonParticles(particles);
   } catch (error) {
+    style.removeAttribute("href");
+    delete document.documentElement.dataset.season;
     console.warn("No se pudo cargar el tema.", error);
+  } finally {
+    clearTimeout(timeout);
+    style.onload = style.onerror = null;
   }
 }

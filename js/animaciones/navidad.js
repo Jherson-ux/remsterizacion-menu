@@ -69,18 +69,89 @@ function styleWelcome(welcome) {
   );
   welcome.querySelector("#welcome-title").textContent = "Feliz Navidad";
   const dialog = welcome.closest("dialog");
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  const effect = AudioEngine && fetch("assets/audio/fuegos-artificiales.mp3")
+    .then(response => response.ok ? response.arrayBuffer() : null)
+    .then(bytes => bytes && new OfflineAudioContext(1, 1, 44100).decodeAudioData(bytes))
+    .catch(() => null);
   dialog.addEventListener("welcome-enter", event => {
-    const reduced = event.detail.reducedMotion;
-    event.detail.duration = reduced ? 1040 : 2120;
-    dialog.classList.add("christmas-celebration");
-    const bursts = reduced ? [0, .16, .32] : [.33, .56, .79];
-    const revealed = new Promise(resolve => dialog.addEventListener("close", resolve, { once: true }));
-    launchFireworks(dialog, bursts, reduced);
-    startChristmasAudio(bursts, revealed);
+    event.detail.handled = true;
+    dialog.classList.add("christmas-celebration", "welcome-leaving");
+    const skip = dialog.querySelector("button");
+    skip.textContent = "Saltar al menú →";
+    skip.addEventListener("click", () => dialog.close(), { once: true });
+    playFireworks(dialog, effect, event.detail.reducedMotion);
   }, { once: true });
 }
 
-function launchFireworks(dialog, bursts, reduced) {
+async function playFireworks(dialog, effect, reduced) {
+  const overlap = .35;
+  let context;
+  let timer;
+  let started = false;
+  const revealed = new Promise(resolve => dialog.addEventListener("close", () => {
+    clearTimeout(timer);
+    stop();
+    if (!started) startChristmasAudio(Promise.resolve(), 0, 0);
+    resolve();
+  }, { once: true }));
+
+  function stop() {
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pagehide", stop);
+    if (context && context.state !== "closed") context.close();
+  }
+  function onVisibility() {
+    if (document.hidden) stop();
+  }
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("pagehide", stop);
+
+  async function prepare() {
+    if (!effect || document.hidden) return null;
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    context = new AudioEngine();
+    await context.resume();
+    return effect;
+  }
+
+  // Si la descarga falla, mantener una bienvenida breve con fuegos visuales.
+  const buffer = await Promise.race([
+    prepare().catch(() => null),
+    new Promise(resolve => { timer = setTimeout(() => resolve(null), 1200); })
+  ]);
+  clearTimeout(timer);
+  if (!dialog.open) return;
+  const audible = buffer && context.state === "running";
+  const duration = audible ? buffer.duration * .50 : 2.12;
+  const start = performance.now();
+  const elapsed = () => (performance.now() - start) / 1000;
+  let clock = elapsed;
+  if (audible) {
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    const gain = context.createGain();
+    source.connect(gain).connect(context.destination);
+    const now = context.currentTime;
+    gain.gain.setValueAtTime(.42, now);
+    gain.gain.setValueAtTime(.42, now + duration - overlap);
+    gain.gain.linearRampToValueAtTime(0, now + duration);
+    source.start(now, 0, duration);
+    clock = () => context.state === "running" ? context.currentTime - now : elapsed();
+    source.onended = () => { if (dialog.open && context.state === "running") dialog.close(); };
+  } else {
+    stop();
+    clock = () => 2.55 + elapsed();
+  }
+  started = true;
+  dialog.style.setProperty("--show-duration", duration + "s");
+  dialog.classList.add("fireworks-playing");
+  timer = setTimeout(() => dialog.close(), duration * 1000 + (audible ? 200 : 0));
+  startChristmasAudio(revealed, duration * 1000, overlap * 1000);
+  launchFireworks(dialog, clock, reduced);
+}
+
+function launchFireworks(dialog, clock, reduced) {
   const canvas = document.createElement("canvas");
   canvas.className = "christmas-fireworks";
   canvas.setAttribute("aria-hidden", "true");
@@ -96,16 +167,36 @@ function launchFireworks(dialog, bursts, reduced) {
   painter.scale(pixelRatio, pixelRatio);
   painter.globalCompositeOperation = "lighter";
   const range = Math.min(width * .25, height * .20);
-  const shows = [[.26, .31, "#ffe0a1"], [.73, .35, "#ffa28b"], [.52, .2, "#b7dcff"]].map(
-    ([x, y, color], index) => ({
-      x: x * width, y: y * height, color, time: bursts[index],
-      sparks: Array.from({ length: 68 }, (_, ray) => {
-        const angle = ray * Math.PI * 2 / 68 + Math.random() * .085;
-        const speed = range * (.38 + Math.random() * .91);
+  // Segundos absolutos de los picos medidos en fuegos-artificiales.mp3.
+  const cues = [
+    [.97, .32, .27, "#ffdf88", .92],
+    [2.08, .69, .32, "#9eeaff", 1.02],
+    [2.91, .25, .32, "#ffd073", .8],
+    [3.30, .77, .28, "#ff9285", .62],
+    [3.66, .50, .22, "#ffdb82", 1.18],
+    [3.81, .18, .43, "#a0eaff", .56],
+    [3.99, .82, .41, "#ffd8ae", .58],
+    [4.66, .36, .24, "#a8ffe5", .82],
+    [5.32, .72, .32, "#ffb79a", .91],
+    [5.56, .26, .36, "#f9d36c", .91],
+    [5.69, .50, .17, "#fff1bc", .55],
+    [6.17, .34, .23, "#aadfff", .85],
+    [6.44, .67, .25, "#ffc494", .9],
+    [6.58, .51, .39, "#fff3b8", .62],
+    [7.67, .29, .33, "#ffb4bf", 1.05],
+    [8.77, .54, .25, "#ffdb82", 1.3]
+  ];
+  const shows = cues.map(
+    ([time, x, y, color, size], index) => ({
+      flash: !reduced && time - (cues[index - 1]?.[0] ?? 0) >= .35,
+      x: x * width, y: y * height, color, time,
+      sparks: Array.from({ length: reduced ? 32 : 76 }, (_, ray) => {
+        const angle = ray * 2.39996 + Math.random() * .06;
+        const speed = range * size * (ray % 3 ? .82 + Math.random() * .32 : .38 + Math.random() * .18);
         return {
           dx: Math.cos(angle) * speed,
           dy: Math.sin(angle) * speed,
-          life: .75 + Math.random() * .42,
+          life: (time === 8.77 ? 1 : .75) + Math.random() * .42,
           light: .5 + Math.random() * .5,
           white: ray % 6 === 0
         };
@@ -124,21 +215,22 @@ function launchFireworks(dialog, bursts, reduced) {
   }
 
   let frame;
-  const began = performance.now();
-  function render(now) {
-    const elapsed = (now - began) / 1000;
+
+  function render() {
+    const elapsed = clock();
     painter.clearRect(0, 0, width, height);
     for (const show of shows) {
       const age = elapsed - show.time;
       const origin = width * .5;
-      if (!reduced && age < 0 && age > -.32) {
-        const progress = (age + .32) / .32;
+      const ascent = show.time === .97 ? .97 : .48;
+      if (!reduced && age < 0 && age > -ascent) {
+        const progress = 1 - Math.pow(-age / ascent, 1.5);
         const x = origin + (show.x - origin) * progress;
         const y = height * .92 + (show.y - height * .92) * progress;
         drawLine(x, y, x + (origin - show.x) * .055, y + height * .10, show.color, progress, 2);
       }
-      if (age < 0 || age > 1.16) continue;
-      const flash = Math.max(0, 1 - age / .16);
+      if (age < 0 || age > 1.42) continue;
+      const flash = !show.flash ? 0 : Math.max(0, 1 - age / .16);
       if (flash) {
         const halo = painter.createRadialGradient(show.x, show.y, 0, show.x, show.y, 56);
         halo.addColorStop(0, "#fff8de");
@@ -154,7 +246,8 @@ function launchFireworks(dialog, bursts, reduced) {
         const fall = reduced ? 0 : range * .45 * age * age;
         const x = show.x + spark.dx * spread;
         const y = show.y + spark.dy * spread + fall;
-        const brightness = (1 - progress) * spark.light;
+        const shimmer = reduced ? 1 : .86 + .14 * Math.sin(age * 29 + spark.dx);
+        const brightness = (1 - progress) * spark.light * shimmer;
         const color = spark.white ? "#fff9db" : show.color;
         const tail = reduced ? .035 : .12 * (1 - progress);
         drawLine(x, y, x - spark.dx * tail, y - spark.dy * tail, color, brightness * .86, 1.3);

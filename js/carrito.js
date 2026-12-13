@@ -41,26 +41,50 @@ function getOrderHistory() {
   catch { return []; }
 }
 
+function firstOrderTip(name) {
+  const key = "ec_tip_" + name;
+  try {
+    if (localStorage.getItem(key)) return false;
+    localStorage.setItem(key, "1");
+  } catch { return false; }
+  return true;
+}
+
+function orderTip(container, name, message) {
+  if (!container || !firstOrderTip(name)) return;
+  const tip = document.createElement("p");
+  tip.className = "guide-tip";
+  tip.setAttribute("role", "status");
+  tip.textContent = message;
+  container.prepend(tip);
+}
+
 function checkout() {
   if (!business) return;
-  const { isOpen } = getOpenStatus();
-  if (!isOpen) { showClosedAlert(); return; }
+  if (!canOrderNow()) return;
   if (!cart.length) { showNotification("Tu carrito está vacío", "error"); return; }
   cartModal.classList.remove("show");
   document.getElementById("pedido-modal").style.display = "flex";
+  toggleDeliveryNotice();
 }
 
-function showClosedAlert() {
+function canOrderNow() {
+  const status = getOpenStatus();
+  if (status.isOpen) return true;
+  renderBadge();
+  showClosedAlert(status.nextOpening);
+  return false;
+}
+
+function showClosedAlert(nextDay) {
   document.getElementById("closed-alert")?.remove();
-  const { index: todayIdx } = getBusinessClock();
-  const nextDay = SCHEDULE_DAYS[(todayIdx + 1) % 7];
   const div = document.createElement("div");
   div.id = "closed-alert";
   div.innerHTML = `<div class="closed-alert-box">
     <div class="closed-alert-icon">😴</div>
     <h3>¡Estamos cerrados!</h3>
     <p>En este momento no estamos recibiendo pedidos.</p>
-    <p class="closed-next">Volvemos <strong>${nextDay.label}</strong> desde las <strong>${nextDay.open}</strong></p>
+    <p class="closed-next">${nextDay ? "Próxima apertura · " + nextDay.label + " " + nextDay.open : "Cierre temporal"}</p>
     <button onclick="document.getElementById('closed-alert').remove()">Entendido</button>
   </div>`;
   document.body.appendChild(div);
@@ -240,7 +264,8 @@ function addToCart(id, name, price, emoji, sourceBtn = null) {
   updateCart();
   void playCartBells();
   if (sourceBtn) flyToCart(sourceBtn, emoji);
-  showNotification(`${name.split("(")[0].trim()} añadido`, "success", "Revisa tu carrito cuando quieras 🛒");
+  const hint = firstOrderTip("added") ? "Toca el botón del carrito de abajo para revisar el total." : "";
+  showNotification(`${name.split("(")[0].trim()} añadido`, "success", hint);
   cartButton.classList.remove("cart-bounce");
   void cartButton.offsetWidth;
   cartButton.classList.add("cart-bounce");
@@ -287,11 +312,6 @@ function updateCart() {
       initSwipeDelete(el, item.id, item.name);
       cartItemsContainer.appendChild(el);
     });
-    // Swipe hint (mobile)
-    const hint = document.createElement("div");
-    hint.className = "swipe-hint";
-    hint.textContent = "← Desliza para eliminar";
-    cartItemsContainer.appendChild(hint);
   }
   totalDisplay.textContent = "$" + total.toLocaleString("es-CO");
   const count = cart.reduce((s, i) => s + i.quantity, 0);
@@ -367,6 +387,7 @@ function removeFromCart(id, name, silent = false) {
 }
 
 function enviarPedido() {
+  if (!canOrderNow()) return;
   const nombre     = document.getElementById("cliente-nombre").value.trim();
   const celular    = document.getElementById("cliente-celular").value.trim();
   const direccion  = document.getElementById("cliente-direccion").value.trim();
@@ -481,6 +502,7 @@ function showOrderConfirmation(total, nombre, entrega, msg) {
       </div>
     </div>`;
   document.body.appendChild(div);
+  orderTip(div.querySelector(".conf-actions"), "send", "Después de abrir WhatsApp, toca Enviar en el chat para completar tu pedido.");
 }
 
 function selectPropina(btn, val) {
@@ -500,7 +522,7 @@ function buildWhatsAppUrl(message) {
 }
 
 function confirmAndSend() {
-  if (!business) return;
+  if (!business || !canOrderNow()) return;
   let msg = window.currentPendingMsg;
   if (!msg) return;
 
@@ -536,6 +558,11 @@ function toggleDeliveryNotice() {
   if (!entrega) return;
   const isDom = entrega.value === "Domicilio";
   if (aviso) aviso.classList.toggle("visible", isDom);
+  const panel = document.getElementById("pedido-modal");
+  panel.querySelector(".guide-tip")?.remove();
+  if (isDom && panel.style.display === "flex") {
+    orderTip(dirGrp, "delivery", "Incluye el barrio y una referencia para que puedan confirmar el costo del domicilio.");
+  }
   if (dirGrp) dirGrp.style.display = isDom ? "flex" : "none";
 }
 
@@ -563,6 +590,11 @@ function clearCart() {
 }
 
 // ── INIT ─────────────────────────────────────────────────
-cartButton.addEventListener("click", () => cartModal.classList.toggle("show"));
+cartButton.addEventListener("click", () => {
+  cartItemsContainer.querySelector(".guide-tip")?.remove();
+  if (cartModal.classList.toggle("show") && cart.length) {
+    orderTip(cartItemsContainer, "swipe", "Desliza un producto a la izquierda o toca la papelera para quitarlo.");
+  }
+});
 closeCartButton.addEventListener("click", () => cartModal.classList.remove("show"));
 cartModal.addEventListener("click", e => { if (e.target === cartModal) cartModal.classList.remove("show"); });

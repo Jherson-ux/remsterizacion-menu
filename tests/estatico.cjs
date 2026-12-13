@@ -64,7 +64,22 @@ evaluate("saveOrderHistory()");
 const [order] = JSON.parse(store.get("ec_order_history"));
 assert.equal(order.total, 24000);
 assert.deepEqual(Object.keys(order).sort(), ["date", "items", "total"]);
-assert.equal(evaluate('business = businessConfig; SCHEDULE_DAYS = business.horarios; getOpenStatus().isOpen'), true);
+evaluate("business = businessConfig; SCHEDULE_DAYS = business.horarios");
+assert.equal(evaluate("business.siempreAbierto"), false);
+for (let day = 0; day < 7; day++) {
+  const open = day < 5 ? 18 : 17;
+  const close = day < 5 ? 23 : 24;
+  const status = (hour, minute) => evaluate(`getOpenStatus(new Date(Date.UTC(2026, 11, ${7 + day}, ${hour + 5}, ${minute})))`);
+  assert.equal(status(open - 1, 59).isOpen, false);
+  assert.equal(status(open - 1, 59).minsLeft, 1);
+  assert.equal(status(open, 0).isOpen, true);
+  assert.equal(status(close - 1, 59).isOpen, true);
+  assert.equal(status(close, 0).isOpen, false);
+  assert.equal(status(close, 0).nextOpening.label, context.businessConfig.horarios[(day + 1) % 7].label);
+}
+store.set("ec_manual_close", "1");
+assert.equal(evaluate('getOpenStatus(new Date("2026-12-07T23:00Z")).isOpen'), false);
+store.delete("ec_manual_close");
 assert.equal(evaluate('getBusinessClock(new Date("2026-12-05T22:00:00Z")).minutes'), 1020);
 for (const [date, expected] of [
   ["2026-12-01T04:59Z", "normal"], ["2026-12-01T05:00Z", "navidad"],

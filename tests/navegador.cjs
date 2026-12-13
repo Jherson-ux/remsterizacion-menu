@@ -13,16 +13,42 @@ if (!browser) throw new Error("Pass the Chrome executable as the first argument.
 const driver = `<script>
 const runtimeErrors = []; console.warn = (...args) => runtimeErrors.push(args.join(" "));
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => { if (!document.body.dataset.smokeTest) document.body.dataset.diagnostics = JSON.stringify({errors: runtimeErrors, url: location.href, theme: document.documentElement.dataset.season, reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, cards: document.querySelectorAll(".favorite-btn").length, particles: document.querySelectorAll(".season-particle").length, disabled: document.getElementById("checkout-button").disabled}); }, 5000);
+  setTimeout(() => { if (!document.body.dataset.layoutReady && !document.body.dataset.smokeTest) document.body.dataset.diagnostics = JSON.stringify({errors: runtimeErrors, url: location.href, theme: document.documentElement.dataset.season, reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, cards: document.querySelectorAll(".favorite-btn").length, particles: document.querySelectorAll(".season-particle").length, disabled: document.getElementById("checkout-button").disabled}); }, 16000);
 });
 window.addEventListener("error", event => runtimeErrors.push(event.message || "resource error"), true);
 window.addEventListener("unhandledrejection", event => runtimeErrors.push(String(event.reason)));
 const check = (condition, message) => { if (!condition) throw new Error(message); };
+
 sessionStorage.setItem("ec_welcome_seen", "1");
 let welcomeSeen = false;
+const showModal = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () {
+  if (this.matches(".welcome-screen")) {
+    check(this.querySelector(".christmas-welcome-photo"), "Welcome decorated before opening");
+    check(document.getElementById("season-style").sheet, "Season CSS ready before opening");
+    check(document.documentElement.classList.contains("welcome-ready"), "Loading screen cleared");
+  }
+  return showModal.call(this);
+};
 let welcomeArtworkLoaded = false;
 let welcomeShineMoved = false;
 let fireworksPlayed = false;
+let song;
+let overlapHeard = false;
+window.Audio = class extends Audio {
+  constructor(src) {
+    super(src);
+    if (src.endsWith("/jingle-bell-rock.mp3")) song = this;
+  }
+};
+let effect;
+const startSource = AudioBufferSourceNode.prototype.start;
+AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
+  startSource.apply(this, arguments);
+  if (offset === 0 && this.buffer.duration > 10 && Math.abs(duration / this.buffer.duration - .50) < .001) {
+    effect = { context: this.context, when, duration };
+  }
+};
 const timer = setInterval(() => {
   const welcome = document.querySelector(".welcome-screen[open]");
   if (welcome && welcome.querySelector(".christmas-lights span") && !welcomeSeen) {
@@ -43,22 +69,33 @@ const timer = setInterval(() => {
         const canvas = welcome.querySelector("canvas.christmas-fireworks");
         const pixels = canvas?.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
         const hasSparks = pixels?.some((value, index) => index % 4 === 3 && value > 30);
-        fireworksPlayed = welcome.open && hasSparks
+        fireworksPlayed = song.paused && song.currentTime === 0 && welcome.open && hasSparks && effect?.context.state === "running"
+          && effect.context.currentTime - effect.when > .97
           && getComputedStyle(welcome).animationName === "welcome-leave"
           && document.querySelector(".christmas-audio").hidden;
-      }, 480);
+      }, 1500);
     }, 650);
+  }
+  if (effect?.context.state === "running" && song && !song.paused && song.currentTime > 0
+      && song.volume > 0 && song.volume < .25 && effect.context.currentTime > effect.when + effect.duration - .45
+      && effect.context.currentTime < effect.when + effect.duration) {
+    overlapHeard = true;
   }
   if (document.querySelector(".welcome-screen") || !welcomeSeen) return;
   if (!document.querySelector(".favorite-btn") ||
       !document.querySelector(".hero .christmas-ornaments span") ||
       !document.querySelector(".christmas-audio:not([hidden])") ||
       document.getElementById("checkout-button").disabled) return;
+  if (!document.body.dataset.layoutChecked) {
+    document.body.dataset.layoutReady = "1";
+    return;
+  }
   clearInterval(timer);
   try {
-    check(fireworksPlayed, "Visible fireworks and timed welcome fade");
-    check(document.querySelector("#fab-menu-panel .christmas-audio"), "Audio control lives inside options");
-    check(document.querySelector(".christmas-audio").textContent.startsWith("Pausar"), "Instrumental audio starts");
+    check(overlapHeard && song.volume === .25, "Music fades in during the final fireworks");
+    check(fireworksPlayed && effect.context.state === "closed", "Fireworks play with audio and stop at menu entry");
+    check(document.querySelector("header .christmas-audio"), "Audio control in sticky header");
+    check(!document.querySelector("iframe") && document.querySelector(".christmas-audio").textContent.startsWith("Pausar"), "Local music starts");
     check(welcomeShineMoved, "Animated light sweeps across the welcome button");
     check(welcomeArtworkLoaded, "Welcome photograph, red wave and poinsettias");
     check(!document.querySelector(".welcome-screen"), "Welcome opens despite the old key and can be closed");
@@ -112,14 +149,33 @@ const timer = setInterval(() => {
     document.querySelector(".add-btn").click();
     document.querySelector("#note-add-btn").click();
     check(cart.length === 1, "Add to cart");
+    check(localStorage.getItem("ec_tip_added"), "First add tip");
+    cartButton.click();
+    check(document.querySelector("#cart-items .guide-tip"), "First cart tip");
+    cartButton.click();
+    cartButton.click();
+    check(!document.querySelector("#cart-items .guide-tip"), "Cart tip shown only once");
+    const realClock = getBusinessClock;
+    getBusinessClock = () => ({ index: 4, minutes: 1079 });
     checkout();
+    check(document.querySelector(".closed-next").textContent.includes("Viernes 6:00 PM"), "Same-day opening");
+    document.querySelector("#closed-alert button").click();
+    getBusinessClock = () => ({ index: 4, minutes: 1080 });
+    checkout();
+    check(document.querySelector("#direccion-grupo .guide-tip"), "Delivery hint");
     document.getElementById("entrega").value = "Recoger en el local";
     document.getElementById("cliente-nombre").value = "Prueba";
     document.getElementById("cliente-celular").value = "3000000000";
     enviarPedido();
     check(document.querySelector("#order-confirm") && window.currentPendingMsg.includes("Prueba"), "Order preview");
-    openTutorial();
-    check(document.querySelector("#tutorial-modal"), "Tutorial");
+    check(document.querySelector("#order-confirm .guide-tip"), "WhatsApp reminder");
+    getBusinessClock = () => ({ index: 4, minutes: 1380 });
+    check(!getOpenStatus().isOpen, "Closed at 11 pm");
+    window.currentPendingMsg = null;
+    confirmAndSend();
+    check(document.querySelector(".closed-next").textContent.includes("Sábado 5:00 PM") && cart.length === 1, "Late confirmation blocked");
+    getBusinessClock = realClock;
+    renderBadge();
     check(document.documentElement.scrollWidth <= window.innerWidth, "Horizontal overflow");
     check(runtimeErrors.length === 0, runtimeErrors.join(", "));
     document.body.dataset.smokeTest = "pass";
@@ -131,8 +187,8 @@ const timer = setInterval(() => {
 </script>`;
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json" };
 
-async function waitFor(read) {
-  for (let attempt = 0; attempt < 80; attempt++) {
+async function waitFor(read, attempts = 80) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     const value = await read();
     if (value) return value;
     await new Promise(resolve => setTimeout(resolve, 100));
@@ -146,6 +202,24 @@ const server = createServer((req, res) => {
   if (url.pathname === "/favicon.ico" || url.pathname === "/robots.txt") { res.writeHead(204).end(); return; }
   const relative = url.pathname.replace(/^\/carta-virtual\//, "") || entry;
   const file = path.resolve(root, relative);
+  // Serve silent PCM when the optional song has not been supplied.
+  if (url.pathname === "/carta-virtual/assets/audio/jingle-bell-rock.mp3" && !fs.existsSync(file)) {
+    const wav = Buffer.alloc(8044, 128);
+    wav.write("RIFF");
+    wav.writeUInt32LE(wav.length - 8, 4);
+    wav.write("WAVEfmt ", 8);
+    wav.writeUInt32LE(16, 16);
+    wav.writeUInt16LE(1, 20);
+    wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(8000, 24);
+    wav.writeUInt32LE(8000, 28);
+    wav.writeUInt16LE(1, 32);
+    wav.writeUInt16LE(8, 34);
+    wav.write("data", 36);
+    wav.writeUInt32LE(8000, 40);
+    res.writeHead(200, { "Content-Type": "audio/wav" }).end(wav);
+    return;
+  }
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     missing.push(url.pathname);
     res.writeHead(404).end(); return;
@@ -225,6 +299,74 @@ server.listen(0, "127.0.0.1", async () => {
             features: [{ name: "prefers-reduced-motion", value: width < 500 ? "reduce" : "no-preference" }]
           });
           await send("Page.navigate", { url });
+          await waitFor(() => evaluate("document.body?.dataset.layoutReady"), 180);
+          const clickGuide = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+          const guideState = () => evaluate("JSON.stringify([cart, [...favorites], activeCatId, searchQuery, location.href, viewMode])");
+          const snapshot = await guideState();
+          await waitFor(() => evaluate('document.querySelector("#tutorial-modal")?.open'));
+          if (width < 500) {
+            await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 740, deviceScaleFactor: 1, mobile: false });
+            await waitFor(() => evaluate("innerWidth === 360"));
+          }
+          for (const [mode, count] of [["quick", 4], ["all", 12]]) {
+            if (mode === "all") {
+              await clickGuide("#fab-menu-toggle");
+              await clickGuide("#fab-tutorial-btn");
+            }
+            await clickGuide(`[data-mode="${mode}"]`);
+            for (let step = 1; step <= count; step++) {
+              const state = await evaluate(`(() => {
+                const card = document.querySelector(".guide-card");
+                const bar = card.querySelector("progress");
+                const rect = card.getBoundingClientRect();
+                return bar.value === ${step} && bar.max === ${count} && rect.left >= 0 &&
+                  rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight &&
+                  card.scrollWidth <= card.clientWidth + 1;
+              })()`);
+              assert.ok(state, mode + " layout step " + step);
+              if (mode === "all" && [1,2,3,4,6,11,12].includes(step)) {
+                assert.ok(await evaluate('!document.querySelector(".guide-focus").hidden'), "Spotlight " + step);
+              }
+              if (mode === "all" && step === 5) {
+                assert.ok(await evaluate('document.querySelectorAll(".guide-example select option").length > 2'));
+              }
+              if ((mode === "quick" && step === count) || (mode === "all" && step === 10)) {
+                assert.equal(await evaluate('(() => { const tip = document.querySelector(".guide-example select"); tip.value = "2000"; tip.onchange(); return document.querySelector(".guide-example output").textContent; })()'), "Total $14.000");
+              }
+              if (step === 2) {
+                await clickGuide(".guide-prev");
+                assert.equal(await evaluate('document.querySelector(".guide-card progress").value'), 1);
+                await clickGuide(".guide-next");
+              }
+              await evaluate('document.querySelector(".guide-example button:last-child")?.click()');
+              if (mode === "quick" && step === count) await clickGuide(".guide-choice input");
+              await clickGuide(".guide-next");
+            }
+            await waitFor(() => evaluate('!document.querySelector("#tutorial-modal")'));
+            assert.equal(await guideState(), snapshot);
+            assert.equal(await evaluate('localStorage.getItem("ec_tutorial_seen")'), "1");
+          }
+          await evaluate("initTutorial()");
+          assert.equal(await evaluate('Boolean(document.querySelector("#tutorial-modal"))'), false);
+          if (width < 500) await send("Emulation.clearDeviceMetricsOverride", {});
+          await waitFor(() => evaluate("innerWidth !== 360"));
+          const initialWidth = await evaluate("innerWidth");
+          for (const size of [320, 360, 390, 560, 701, 821, 1366]) {
+            await send("Emulation.setDeviceMetricsOverride", { width: size, height: 900, deviceScaleFactor: 1, mobile: false });
+            await waitFor(() => evaluate(`innerWidth === ${size}`));
+            await waitFor(() => evaluate(`(() => {
+              const button = document.querySelector(".christmas-audio");
+              const box = button.getBoundingClientRect();
+              const settings = document.querySelector("#fab-menu-toggle").getBoundingClientRect();
+              const badge = document.querySelector(".badge-open, .badge-abierto, .badge-cerrado").getBoundingClientRect();
+              return innerWidth === ${size} && box.width >= 44 && box.height >= 44 &&
+                badge.right <= box.left && box.right <= settings.left && settings.right <= innerWidth &&
+                button.contains(document.elementFromPoint(box.left + 22, box.top + 22));
+            })()`));
+          }
+          await send("Emulation.clearDeviceMetricsOverride", {});
+          await waitFor(() => evaluate(`innerWidth === ${initialWidth} && document.documentElement.scrollWidth <= innerWidth`));
+          await evaluate('document.body.dataset.layoutChecked = "1"');
           const status = await waitFor(() => evaluate("document.body?.dataset.smokeTest || document.body?.dataset.diagnostics"));
           assert.equal(status, "pass");
           await waitFor(() => evaluate('cartBellContext?.state === "running"'));
@@ -236,10 +378,18 @@ server.listen(0, "127.0.0.1", async () => {
           assert.equal(await evaluate('document.querySelector(".christmas-snow-page").hidden'), true);
           await evaluate('document.querySelector(".christmas-snow-toggle").click()');
           assert.equal(await evaluate('document.querySelector(".christmas-snow-page").hidden'), false);
-          await evaluate('document.querySelector(".christmas-audio").click()');
-          await waitFor(() => evaluate('document.querySelector(".christmas-audio").textContent.startsWith("Reanudar")'));
-          await evaluate('document.querySelector(".christmas-audio").click()');
-          await waitFor(() => evaluate('document.querySelector(".christmas-audio").textContent.startsWith("Pausar")'));
+          const playing = () => evaluate('document.querySelector(".christmas-audio").textContent.startsWith("Pausar")');
+          const toggleMusic = () => evaluate('document.querySelector(".christmas-audio").click()');
+          await toggleMusic();
+          assert.equal(await playing(), false);
+          await toggleMusic();
+          assert.equal(await playing(), true);
+          await evaluate('Object.defineProperty(document, "hidden", {value:true, configurable:true}); document.dispatchEvent(new Event("visibilitychange"))');
+          assert.equal(await playing(), false);
+          await evaluate('delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))');
+          assert.equal(await playing(), true);
+          await evaluate('window.dispatchEvent(new Event("pagehide"))');
+          assert.equal(await playing(), false);
           await evaluate('document.getElementById("fab-menu-toggle").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))');
           assert.equal(await evaluate('document.getElementById("fab-menu-panel").inert'), true);
           console.log("Viewport: " + await evaluate("document.body.dataset.viewport"));

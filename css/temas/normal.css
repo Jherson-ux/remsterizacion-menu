@@ -271,3 +271,20 @@ header { padding-block: 10px; background: var(--bg); border-bottom: 1px solid va
   .season-particles { display: none; }
   [data-season] .hero-edition-tag { animation: none; }
 }
+
+/* Cubrir el diseño provisional sin bloquear la carta si falla JavaScript. */
+@media (scripting: enabled) {
+  html:not(.welcome-ready)::before {
+    content: "El Cuñao";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 50% 0%, #5d251c, #210d09 78%);
+    color: #f6cb78;
+    font: italic bold 2rem Georgia, serif;
+    animation: dismiss-startup 0s 5s forwards;
+  }
+}
+@keyframes dismiss-startup { to { visibility: hidden; } }
